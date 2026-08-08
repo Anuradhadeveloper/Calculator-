@@ -1,0 +1,568 @@
+/* =====================================================================
+   LUMEN CALCULATOR — STYLESHEET
+   Table of contents:
+   1. Design tokens (CSS variables) + theme overrides
+   2. Reset & base styles
+   3. Layout shell
+   4. Calculator card + screen
+   5. Utility row & pill buttons
+   6. Keypad grid & keys
+   7. History panel
+   8. Footer & misc
+   9. Animations
+   10. Responsive breakpoints
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   1. DESIGN TOKENS
+   Everything visual is derived from these variables so the whole app
+   can be re-themed by changing values in one place.
+--------------------------------------------------------------------- */
+:root {
+  /* Core palette — dark theme (default) */
+  --bg-deep: #101319;
+  --bg-shell: #1c2129;
+  --bg-panel: rgba(28, 33, 41, 0.7);
+  --key-face: #262c36;
+  --key-face-hover: #2e3542;
+  --key-face-active: #20252d;
+  --key-border: rgba(255, 255, 255, 0.06);
+
+  --text-primary: #eef1f5;
+  --text-muted: #8b93a1;
+  --text-faint: #565f6d;
+
+  /* Signature accent — amber LED glow */
+  --accent: #f5a623;
+  --accent-strong: #ffb84d;
+  --accent-glow: rgba(245, 166, 35, 0.45);
+
+  /* Secondary accent — scientific mode */
+  --accent-teal: #4fd1c5;
+  --accent-teal-glow: rgba(79, 209, 197, 0.35);
+
+  /* Status colors */
+  --danger: #ff6b6b;
+  --danger-glow: rgba(255, 107, 107, 0.35);
+
+  /* Elevation */
+  --shadow-soft: 0 20px 60px rgba(0, 0, 0, 0.45);
+  --shadow-key: 0 2px 0 rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+
+  /* Type */
+  --font-display: "JetBrains Mono", "SFMono-Regular", Menlo, monospace;
+  --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Radii & spacing */
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+
+  --transition-fast: 120ms ease;
+  --transition-med: 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Light theme overrides — swapped via [data-theme="light"] on <body> */
+body[data-theme="light"] {
+  --bg-deep: #e9edf3;
+  --bg-shell: #ffffff;
+  --bg-panel: rgba(255, 255, 255, 0.75);
+  --key-face: #f1f3f7;
+  --key-face-hover: #e4e8f0;
+  --key-face-active: #dbe0ea;
+  --key-border: rgba(20, 25, 35, 0.06);
+
+  --text-primary: #1b1f27;
+  --text-muted: #5b6472;
+  --text-faint: #9098a4;
+
+  --shadow-soft: 0 20px 50px rgba(30, 40, 60, 0.14);
+  --shadow-key: 0 2px 0 rgba(20, 25, 35, 0.06), 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+}
+
+/* ---------------------------------------------------------------------
+   2. RESET & BASE STYLES
+--------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(circle at 20% 0%, color-mix(in srgb, var(--accent) 8%, var(--bg-deep)) 0%, var(--bg-deep) 55%);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: background var(--transition-med), color var(--transition-med);
+}
+
+/* Skip link — visible only on keyboard focus, aids accessibility */
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  background: var(--accent);
+  color: #14171c;
+  padding: 10px 16px;
+  border-radius: 0 0 8px 0;
+  font-weight: 600;
+  z-index: 100;
+}
+.skip-link:focus {
+  left: 0;
+}
+
+/* Consistent, visible focus ring for all interactive elements */
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   3. LAYOUT SHELL
+--------------------------------------------------------------------- */
+.app-shell {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 28px;
+  padding: 48px 20px 24px;
+  max-width: 900px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* ---------------------------------------------------------------------
+   4. CALCULATOR CARD + SCREEN
+--------------------------------------------------------------------- */
+.calculator {
+  width: 100%;
+  max-width: 380px;
+  background: var(--bg-shell);
+  border: 1px solid var(--key-border);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.calc-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.calc-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.calc-title-mark {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+}
+
+.calc-topbar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--key-border);
+  background: var(--key-face);
+  color: var(--text-primary);
+  font-size: 1rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform var(--transition-fast), background var(--transition-fast);
+}
+.icon-btn:hover {
+  background: var(--key-face-hover);
+  transform: translateY(-1px);
+}
+.icon-btn:active {
+  transform: translateY(0) scale(0.94);
+}
+
+/* --- Screen: the "LED" display --- */
+.screen {
+  background: color-mix(in srgb, var(--bg-deep) 85%, black 15%);
+  border: 1px solid var(--key-border);
+  border-radius: var(--radius-md);
+  padding: 20px 18px 16px;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.35);
+  text-align: right;
+  min-height: 108px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  position: relative;
+  overflow: hidden;
+}
+
+.screen-history {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--text-faint);
+  min-height: 1.2em;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.screen-current {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 8vw, 2.5rem);
+  font-weight: 700;
+  color: var(--accent);
+  text-shadow: 0 0 18px var(--accent-glow);
+  overflow-x: auto;
+  white-space: nowrap;
+  line-height: 1.15;
+}
+
+.screen-error {
+  font-size: 0.8rem;
+  color: var(--danger);
+  min-height: 1em;
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------------
+   5. UTILITY ROW & PILL BUTTONS
+--------------------------------------------------------------------- */
+.utility-row {
+  display: flex;
+  gap: 10px;
+}
+
+.pill-btn {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--key-border);
+  background: var(--key-face);
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.pill-btn:hover {
+  background: var(--key-face-hover);
+  color: var(--text-primary);
+}
+.pill-btn[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent-teal) 18%, var(--key-face));
+  color: var(--accent-teal);
+  border-color: var(--accent-teal-glow);
+}
+
+/* ---------------------------------------------------------------------
+   6. KEYPAD GRID & KEYS
+--------------------------------------------------------------------- */
+.keypad {
+  display: grid;
+  gap: 10px;
+}
+
+.keypad-main {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.keypad-scientific {
+  grid-template-columns: repeat(4, 1fr);
+  padding-bottom: 2px;
+}
+
+.key {
+  border: 1px solid var(--key-border);
+  background: var(--key-face);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 1.05rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  padding: 14px 0;
+  cursor: pointer;
+  box-shadow: var(--shadow-key);
+  transition: transform var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.key:hover {
+  background: var(--key-face-hover);
+}
+
+/* Pressed / active state — the "tactile" click feel */
+.key:active,
+.key.is-pressed {
+  transform: translateY(2px) scale(0.97);
+  box-shadow: 0 0px 0 rgba(0, 0, 0, 0.3);
+}
+
+.key-number {
+  font-family: var(--font-display);
+}
+
+.key-zero {
+  grid-column: span 2;
+}
+
+.key-fn {
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--bg-deep) 40%, var(--key-face));
+}
+
+.key-danger {
+  color: var(--danger);
+}
+.key-danger:hover {
+  box-shadow: 0 0 0 1px var(--danger-glow) inset;
+}
+
+.key-operator {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--key-face));
+  font-size: 1.2rem;
+}
+.key-operator:hover {
+  background: color-mix(in srgb, var(--accent) 18%, var(--key-face));
+}
+
+/* Signature key: equals — carries the accent glow */
+.key-equals {
+  grid-column: span 2;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%);
+  color: #1b1305;
+  box-shadow: 0 6px 20px var(--accent-glow);
+  font-size: 1.2rem;
+}
+.key-equals:hover {
+  filter: brightness(1.06);
+}
+.key-equals:active {
+  transform: translateY(2px) scale(0.98);
+}
+
+.key-sci {
+  font-family: var(--font-display);
+  color: var(--accent-teal);
+  background: color-mix(in srgb, var(--accent-teal) 10%, var(--key-face));
+  font-size: 0.95rem;
+}
+.key-sci:hover {
+  background: color-mix(in srgb, var(--accent-teal) 18%, var(--key-face));
+}
+
+/* Operator currently selected & awaiting its second operand */
+.key-operator.is-active {
+  background: var(--accent);
+  color: #1b1305;
+}
+
+/* ---------------------------------------------------------------------
+   7. HISTORY PANEL (glassmorphism)
+--------------------------------------------------------------------- */
+.history-panel {
+  width: 100%;
+  max-width: 300px;
+  background: var(--bg-panel);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--key-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-soft);
+  max-height: 560px;
+  display: flex;
+  flex-direction: column;
+}
+
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.history-header h2 {
+  font-size: 1rem;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.text-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+.text-btn:hover {
+  color: var(--danger);
+  background: var(--danger-glow);
+}
+
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-empty {
+  color: var(--text-faint);
+  font-size: 0.85rem;
+  padding: 10px 0;
+  text-align: center;
+}
+
+.history-item {
+  background: var(--key-face);
+  border: 1px solid var(--key-border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+.history-item:hover {
+  background: var(--key-face-hover);
+  transform: translateX(-2px);
+}
+
+.history-expression {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-result {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* ---------------------------------------------------------------------
+   8. FOOTER
+--------------------------------------------------------------------- */
+.app-footer {
+  text-align: center;
+  padding: 10px 20px 28px;
+  color: var(--text-faint);
+  font-size: 0.75rem;
+}
+
+.app-footer kbd {
+  background: var(--key-face);
+  border: 1px solid var(--key-border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+}
+
+/* ---------------------------------------------------------------------
+   9. ANIMATIONS
+--------------------------------------------------------------------- */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.history-item.is-new {
+  animation: pop-in var(--transition-med);
+}
+
+@keyframes shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+}
+
+.screen.has-error {
+  animation: shake 380ms ease;
+}
+
+/* ---------------------------------------------------------------------
+   10. RESPONSIVE BREAKPOINTS
+--------------------------------------------------------------------- */
+@media (max-width: 720px) {
+  .app-shell {
+    flex-direction: column;
+    align-items: center;
+    padding-top: 28px;
+  }
+
+  .calculator,
+  .history-panel {
+    max-width: 420px;
+  }
+
+  .history-panel {
+    max-height: 320px;
+  }
+}
+
+@media (max-width: 380px) {
+  .key {
+    font-size: 0.95rem;
+    padding: 12px 0;
+  }
+
+  .calculator {
+    padding: 16px;
+  }
+}

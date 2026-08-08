@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- ============ SEO / Metadata ============ -->
+  <title>Lumen Calculator — Fast, Accurate, Keyboard-Friendly Calculator</title>
+  <meta name="description" content="Lumen is a modern web calculator with standard and scientific modes, calculation history, keyboard support, and a light/dark theme. Built with HTML, CSS, and vanilla JavaScript." />
+  <meta name="keywords" content="calculator, online calculator, scientific calculator, javascript calculator, web calculator" />
+  <meta name="author" content="Lumen Calculator" />
+  <meta name="theme-color" content="#14171c" />
+
+  <!-- Open Graph (social sharing) -->
+  <meta property="og:title" content="Lumen Calculator" />
+  <meta property="og:description" content="A fast, accessible calculator with scientific mode and history — built with vanilla JavaScript." />
+  <meta property="og:type" content="website" />
+
+  <!-- Fonts: JetBrains Mono for the digital display, Inter for UI text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="dark">
+
+  <!-- ============================================================
+       Skip link for keyboard / screen-reader users
+  ============================================================= -->
+  <a class="skip-link" href="#calculator-display">Skip to calculator</a>
+
+  <main class="app-shell">
+
+    <!-- ============================================================
+         CALCULATOR CARD
+    ============================================================= -->
+    <section class="calculator" aria-label="Calculator">
+
+      <!-- ---------- Top bar: title + theme + sound toggles ---------- -->
+      <header class="calc-topbar">
+        <h1 class="calc-title">
+          <span class="calc-title-mark" aria-hidden="true">λ</span> Lumen
+        </h1>
+
+        <div class="calc-topbar-actions">
+          <!-- Sound toggle -->
+          <button
+            type="button"
+            id="soundToggleBtn"
+            class="icon-btn"
+            aria-pressed="false"
+            aria-label="Toggle button sound"
+            title="Toggle sound"
+          >🔈</button>
+
+          <!-- Light / Dark theme toggle -->
+          <button
+            type="button"
+            id="themeToggleBtn"
+            class="icon-btn"
+            aria-pressed="false"
+            aria-label="Toggle light and dark theme"
+            title="Toggle theme"
+          >🌙</button>
+        </div>
+      </header>
+
+      <!-- ---------- Display screen ---------- -->
+      <section class="screen" id="calculator-display" aria-label="Calculator display">
+        <!-- Shows the running expression, e.g. "12 +" -->
+        <div class="screen-history" id="expressionPreview" aria-hidden="true">0</div>
+
+        <!-- Main value, announced to screen readers when it changes -->
+        <div
+          class="screen-current"
+          id="currentOperandDisplay"
+          role="status"
+          aria-live="polite"
+        >0</div>
+
+        <!-- Inline error message (division by zero, invalid input, etc.) -->
+        <div class="screen-error" id="errorMessage" role="alert"></div>
+      </section>
+
+      <!-- ---------- Utility row: scientific mode + copy result ---------- -->
+      <div class="utility-row">
+        <button
+          type="button"
+          id="scientificToggleBtn"
+          class="pill-btn"
+          aria-pressed="false"
+        >
+          Scientific mode
+        </button>
+
+        <button
+          type="button"
+          id="copyResultBtn"
+          class="pill-btn"
+          aria-label="Copy current result to clipboard"
+        >
+          Copy result
+        </button>
+      </div>
+
+      <!-- ---------- Scientific keypad (hidden by default) ---------- -->
+      <div class="keypad keypad-scientific" id="scientificKeypad" hidden>
+        <button type="button" class="key key-sci" data-action="sqrt" aria-label="Square root">√</button>
+        <button type="button" class="key key-sci" data-action="square" aria-label="Square">x²</button>
+        <button type="button" class="key key-sci" data-action="power" aria-label="X to the power of Y">xʸ</button>
+        <button type="button" class="key key-sci" data-action="log" aria-label="Base ten logarithm">log</button>
+        <button type="button" class="key key-sci" data-action="sin" aria-label="Sine">sin</button>
+        <button type="button" class="key key-sci" data-action="cos" aria-label="Cosine">cos</button>
+        <button type="button" class="key key-sci" data-action="tan" aria-label="Tangent">tan</button>
+      </div>
+
+      <!-- ---------- Main keypad ---------- -->
+      <div class="keypad keypad-main">
+        <!-- Row 1: clear / delete / percent / divide -->
+        <button type="button" class="key key-fn key-danger" data-action="clear" aria-label="Clear all">C</button>
+        <button type="button" class="key key-fn" data-action="delete" aria-label="Delete last character">⌫</button>
+        <button type="button" class="key key-fn" data-action="percent" aria-label="Percent">%</button>
+        <button type="button" class="key key-operator" data-action="operator" data-operator="÷" aria-label="Divide">÷</button>
+
+        <!-- Row 2 -->
+        <button type="button" class="key key-number" data-action="number" data-value="7">7</button>
+        <button type="button" class="key key-number" data-action="number" data-value="8">8</button>
+        <button type="button" class="key key-number" data-action="number" data-value="9">9</button>
+        <button type="button" class="key key-operator" data-action="operator" data-operator="×" aria-label="Multiply">×</button>
+
+        <!-- Row 3 -->
+        <button type="button" class="key key-number" data-action="number" data-value="4">4</button>
+        <button type="button" class="key key-number" data-action="number" data-value="5">5</button>
+        <button type="button" class="key key-number" data-action="number" data-value="6">6</button>
+        <button type="button" class="key key-operator" data-action="operator" data-operator="−" aria-label="Subtract">−</button>
+
+        <!-- Row 4 -->
+        <button type="button" class="key key-number" data-action="number" data-value="1">1</button>
+        <button type="button" class="key key-number" data-action="number" data-value="2">2</button>
+        <button type="button" class="key key-number" data-action="number" data-value="3">3</button>
+        <button type="button" class="key key-operator" data-action="operator" data-operator="+" aria-label="Add">+</button>
+
+        <!-- Row 5 -->
+        <button type="button" class="key key-number key-zero" data-action="number" data-value="0">0</button>
+        <button type="button" class="key key-number" data-action="decimal" aria-label="Decimal point">.</button>
+        <button type="button" class="key key-equals" data-action="equals" aria-label="Calculate result">=</button>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         HISTORY PANEL
+    ============================================================= -->
+    <aside class="history-panel" aria-label="Calculation history">
+      <header class="history-header">
+        <h2>History</h2>
+        <button type="button" id="clearHistoryBtn" class="text-btn" aria-label="Clear calculation history">
+          Clear
+        </button>
+      </header>
+
+      <ul class="history-list" id="historyList">
+        <!-- History items are injected here by script.js -->
+        <li class="history-empty" id="historyEmptyState">No calculations yet.</li>
+      </ul>
+    </aside>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>Built with HTML, CSS &amp; vanilla JavaScript — keyboard shortcuts: numbers, <kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd>, <kbd>Enter</kbd>, <kbd>Backspace</kbd>, <kbd>Esc</kbd>.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
